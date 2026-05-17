@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Analisis Performa & Segmentasi Siswa</title>
+  <meta name="description" content="Dashboard interaktif analisis performa dan segmentasi siswa menggunakan K-Means dan Random Forest Classifier." />
+  <link rel="stylesheet" href="/static/style.css" />
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ── Loading Overlay ── -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <p class="loading-text">Memuat model dan data...</p>
+</div>
+
+<!-- ── Error Toast ── -->
+<div class="toast" id="toast"></div>
+
+<!-- ── App Shell ── -->
+<div id="app">
+
+  <!-- Header -->
+  <header>
+    <div class="header-title">
+      <h1>📚 Student Performance Dashboard</h1>
+      <p>Analisis Performa &amp; Segmentasi Siswa · Dataset: Predict Students Dropout</p>
+    </div>
+    <div class="header-badge">
+      <span class="badge-dot"></span>
+      <span id="headerAccuracy">Model aktif</span>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs-container" role="tablist">
+    <button class="tab-btn active" data-tab="dashboard" role="tab" aria-selected="true">
+      <span class="tab-icon">📊</span> Dashboard
+    </button>
+    <button class="tab-btn" data-tab="segmentasi" role="tab" aria-selected="false">
+      <span class="tab-icon">🔬</span> Segmentasi
+    </button>
+    <button class="tab-btn" data-tab="prediktor" role="tab" aria-selected="false">
+      <span class="tab-icon">🎯</span> Prediktor
+    </button>
+    <button class="tab-btn" data-tab="evaluasi" role="tab" aria-selected="false">
+      <span class="tab-icon">📈</span> Evaluasi
+    </button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       TAB 1: DASHBOARD
+  ════════════════════════════════════════════════════════ -->
+  <section class="tab-panel active" id="tab-dashboard" role="tabpanel">
+
+    <!-- Stat Cards -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card violet">
+        <span class="stat-icon">👥</span>
+        <div class="stat-label">Total Siswa</div>
+        <div class="stat-number" id="statTotal">—</div>
+        <div class="stat-desc">Dalam dataset</div>
+      </div>
+      <div class="stat-card red" style="--accent: #ff4f70;">
+        <span class="stat-icon" style="--accent:var(--accent-red)">🚨</span>
+        <div class="stat-label">Dropout</div>
+        <div class="stat-number" id="statDropout">—</div>
+        <div class="stat-desc">Siswa putus studi</div>
+      </div>
+      <div class="stat-card orange">
+        <span class="stat-icon">⏳</span>
+        <div class="stat-label">Enrolled</div>
+        <div class="stat-number" id="statEnrolled">—</div>
+        <div class="stat-desc">Masih berkuliah</div>
+      </div>
+      <div class="stat-card green">
+        <span class="stat-icon">🎓</span>
+        <div class="stat-label">Graduate</div>
+        <div class="stat-number" id="statGraduate">—</div>
+        <div class="stat-desc">Berhasil lulus</div>
+      </div>
+      <div class="stat-card cyan">
+        <span class="stat-icon">🤖</span>
+        <div class="stat-label">Akurasi Model</div>
+        <div class="stat-number" id="statAccuracy">—</div>
+        <div class="stat-desc">Random Forest · 200 trees</div>
+      </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Distribusi Status Siswa</div>
+            <div class="chart-subtitle">Proporsi Dropout / Enrolled / Graduate</div>
+          </div>
+          <span class="chart-tag violet">Donut Chart</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartDonut"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Top 10 Fitur Terpenting</div>
+            <div class="chart-subtitle">Feature importance dari Random Forest</div>
+          </div>
+          <span class="chart-tag orange">Bar Chart</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartFeatureImportance"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Rata-rata Nilai Semester 1</div>
+            <div class="chart-subtitle">Perbandingan nilai per status kelulusan</div>
+          </div>
+          <span class="chart-tag cyan">Bar Chart</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartGrade1"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Rata-rata Nilai Semester 2</div>
+            <div class="chart-subtitle">Perbandingan nilai per status kelulusan</div>
+          </div>
+          <span class="chart-tag green">Bar Chart</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartGrade2"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════
+       TAB 2: SEGMENTASI
+  ════════════════════════════════════════════════════════ -->
+  <section class="tab-panel" id="tab-segmentasi" role="tabpanel">
+
+    <div class="section-header">
+      <div class="section-title">K-Means Clustering (k=3)</div>
+      <div class="section-desc">Siswa dikelompokkan ke 3 segmen berdasarkan semua fitur numerik. Visualisasi menggunakan PCA 2 dimensi.</div>
+    </div>
+
+    <div class="charts-grid single">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Scatter Plot Segmentasi Siswa</div>
+            <div class="chart-subtitle">PCA Projection — sampel 1.000 data</div>
+          </div>
+          <span class="chart-tag violet">PCA · K-Means</span>
+        </div>
+        <div class="chart-wrap tall">
+          <canvas id="chartCluster"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cluster Info Cards -->
+    <div class="cluster-info-grid" id="clusterInfoGrid">
+      <div class="cluster-info-card c0">
+        <div class="cluster-label">Cluster 0</div>
+        <div class="cluster-name">⚠️ Siswa Berisiko Tinggi</div>
+        <div class="cluster-desc">Cenderung memiliki nilai akademik rendah dan evaluasi yang kurang. Kelompok ini paling rentan mengalami dropout.</div>
+        <div class="cluster-count" id="clCount0">— siswa</div>
+      </div>
+      <div class="cluster-info-card c1">
+        <div class="cluster-label">Cluster 1</div>
+        <div class="cluster-name">📊 Siswa Sedang Berkembang</div>
+        <div class="cluster-desc">Performa akademik menengah. Masih aktif mengikuti perkuliahan dan berpotensi untuk lulus dengan dukungan yang tepat.</div>
+        <div class="cluster-count" id="clCount1">— siswa</div>
+      </div>
+      <div class="cluster-info-card c2">
+        <div class="cluster-label">Cluster 2</div>
+        <div class="cluster-name">🌟 Siswa Berprestasi</div>
+        <div class="cluster-desc">Nilai akademik tinggi di kedua semester. Kelompok ini paling banyak berhasil lulus dan merupakan siswa terbaik.</div>
+        <div class="cluster-count" id="clCount2">— siswa</div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════
+       TAB 3: PREDIKTOR
+  ════════════════════════════════════════════════════════ -->
+  <section class="tab-panel" id="tab-prediktor" role="tabpanel">
+
+    <div class="section-header">
+      <div class="section-title">🎯 Prediktor Status Siswa</div>
+      <div class="section-desc">Masukkan data akademik siswa untuk memprediksi apakah siswa akan Graduate, Enrolled, atau Dropout.</div>
+    </div>
+
+    <div class="predictor-layout">
+
+      <!-- Form -->
+      <div class="form-card">
+        <h2>Data Siswa</h2>
+        <p class="form-desc">Gunakan 10 fitur terpenting dari model Random Forest.</p>
+
+        <form id="predictForm" novalidate>
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="cu2_approved">Unit Kurikuler Sem. 2 (Lulus)</label>
+              <input type="number" id="cu2_approved" name="cu2_approved" min="0" max="26" step="1" placeholder="cth: 5" value="5" />
+              <span class="form-hint">Jumlah mata kuliah lulus di sem. 2</span>
+            </div>
+
+            <div class="form-group">
+              <label for="cu2_grade">Nilai Rata-rata Sem. 2</label>
+              <input type="number" id="cu2_grade" name="cu2_grade" min="0" max="20" step="0.1" placeholder="cth: 12.5" value="12.5" />
+              <span class="form-hint">Skala 0–20</span>
+            </div>
+
+            <div class="form-group">
+              <label for="cu1_approved">Unit Kurikuler Sem. 1 (Lulus)</label>
+              <input type="number" id="cu1_approved" name="cu1_approved" min="0" max="26" step="1" placeholder="cth: 5" value="5" />
+              <span class="form-hint">Jumlah mata kuliah lulus di sem. 1</span>
+            </div>
+
+            <div class="form-group">
+              <label for="cu1_grade">Nilai Rata-rata Sem. 1</label>
+              <input type="number" id="cu1_grade" name="cu1_grade" min="0" max="20" step="0.1" placeholder="cth: 11.0" value="11.0" />
+              <span class="form-hint">Skala 0–20</span>
+            </div>
+
+            <div class="form-group">
+              <label for="age">Umur Saat Mendaftar</label>
+              <input type="number" id="age" name="age" min="15" max="70" step="1" placeholder="cth: 20" value="20" />
+              <span class="form-hint">Tahun</span>
+            </div>
+
+            <div class="form-group">
+              <label for="tuition">SPP Terbayar Lunas?</label>
+              <select id="tuition" name="tuition">
+                <option value="1">Ya — Lunas</option>
+                <option value="0">Tidak — Belum Lunas</option>
+              </select>
+              <span class="form-hint">Status pembayaran SPP</span>
+            </div>
+
+            <div class="form-group">
+              <label for="cu2_eval">Evaluasi Sem. 2</label>
+              <input type="number" id="cu2_eval" name="cu2_eval" min="0" max="33" step="1" placeholder="cth: 8" value="8" />
+              <span class="form-hint">Jumlah evaluasi akademik sem. 2</span>
+            </div>
+
+            <div class="form-group">
+              <label for="cu1_eval">Evaluasi Sem. 1</label>
+              <input type="number" id="cu1_eval" name="cu1_eval" min="0" max="26" step="1" placeholder="cth: 8" value="8" />
+              <span class="form-hint">Jumlah evaluasi akademik sem. 1</span>
+            </div>
+
+            <div class="form-group">
+              <label for="course">Kode Program Studi</label>
+              <select id="course" name="course">
+                <option value="33">Biofuel Production Technologies (33)</option>
+                <option value="171">Animation and Multimedia Design (171)</option>
+                <option value="8014">Social Service (8014)</option>
+                <option value="9003">Agronomy (9003)</option>
+                <option value="9070">Communication Design (9070)</option>
+                <option value="9085">Veterinary Nursing (9085)</option>
+                <option value="9119">Informatics Engineering (9119)</option>
+                <option value="9130">Equinculture (9130)</option>
+                <option value="9147">Management (9147)</option>
+                <option value="9238">Social Service (9238)</option>
+                <option value="9254">Tourism (9254)</option>
+                <option value="9500">Nursing (9500)</option>
+                <option value="9556">Oral Hygiene (9556)</option>
+                <option value="9670">Advertising and Marketing Management (9670)</option>
+                <option value="9773">Journalism and Communication (9773)</option>
+                <option value="9853">Basic Education (9853)</option>
+                <option value="9991" selected>Management (evening) (9991)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fathers_occ">Pekerjaan Ayah</label>
+              <select id="fathers_occ" name="fathers_occ">
+                <option value="0" selected>Pelajar (0)</option>
+                <option value="1">Legislatif / Eksekutif (1)</option>
+                <option value="2">Spesialis Intelektual (2)</option>
+                <option value="3">Teknisi (3)</option>
+                <option value="4">Staf Administrasi (4)</option>
+                <option value="5">Jasa &amp; Keamanan (5)</option>
+                <option value="6">Petani (6)</option>
+                <option value="7">Industri / Manufaktur (7)</option>
+                <option value="8">Operator Mesin (8)</option>
+                <option value="9">Tenaga Tidak Terampil (9)</option>
+                <option value="10">Angkatan Bersenjata (10)</option>
+                <option value="90">Lainnya (90)</option>
+                <option value="99">Tidak Diketahui (99)</option>
+              </select>
+            </div>
+
+          </div>
+
+          <button type="submit" class="btn-predict" id="btnPredict">
+            🎯 Prediksi Status Siswa
+          </button>
+        </form>
+      </div>
+
+      <!-- Result Panel -->
+      <div class="result-panel">
+        <div class="result-placeholder" id="resultPlaceholder">
+          <span class="ph-icon">🎓</span>
+          <p>Isi form di sebelah kiri, lalu klik <strong>Prediksi</strong> untuk melihat hasil.</p>
+        </div>
+
+        <div class="result-content" id="resultContent">
+          <div class="result-header">Hasil Prediksi</div>
+          <span class="result-emoji" id="resultEmoji">🎓</span>
+          <div class="result-prediction" id="resultLabel">Graduate</div>
+
+          <div class="divider"></div>
+
+          <div class="result-header" style="margin-top:0">Probabilitas per Kelas</div>
+          <div class="prob-bars" id="probBars">
+            <!-- Filled by JS -->
+          </div>
+
+          <div class="result-tip" id="resultTip"></div>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════
+       TAB 4: EVALUASI MODEL
+  ════════════════════════════════════════════════════════ -->
+  <section class="tab-panel" id="tab-evaluasi" role="tabpanel">
+
+    <div class="section-header">
+      <div class="section-title">📈 Evaluasi Model Random Forest</div>
+      <div class="section-desc">Hasil pengujian model pada 20% data test (885 sampel).</div>
+    </div>
+
+    <div class="charts-grid" style="grid-template-columns:1fr 1fr; margin-bottom:24px;" id="evalGrid">
+      <div class="chart-card" style="grid-column:1/-1;">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Classification Report</div>
+            <div class="chart-subtitle">Precision, Recall, F1-Score per kelas</div>
+          </div>
+          <span class="chart-tag green">Per Class</span>
+        </div>
+        <div class="report-table-wrapper">
+          <table id="reportTable">
+            <thead>
+              <tr>
+                <th>Kelas</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>Support</th>
+              </tr>
+            </thead>
+            <tbody id="reportBody">
+              <!-- Filled by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts-grid single">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">F1-Score per Kelas</div>
+            <div class="chart-subtitle">Perbandingan F1-Score antar kelas</div>
+          </div>
+          <span class="chart-tag violet">Bar Chart</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartF1"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</div><!-- /#app -->
+
+<script src="/static/app.js"></script>
+</body>
+</html>
