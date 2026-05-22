@@ -4,3 +4,9 @@ This project aims to analyze student performance and perform segmentation using 
 
 ## Project Overview
 This repository contains a Flask web application and a Jupyter Notebook analyzing student academic performance and clustering them to identify patterns in graduation rates and dropouts.
+
+## Installation
+To install the dependencies, run:
+```bash
+pip install -r requirements.txt
+```
