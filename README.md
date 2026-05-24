@@ -16,3 +16,8 @@ You can run the web app with:
 ```bash
 python -m app.main
 ```
+
+## Project Structure
+- `app/`: Contains the backend Flask app and frontend static assets.
+- `dataset.csv`: Dataset containing student information.
+- `Analisis_Performa_dan_Segmentasi_Siswa.ipynb`: Jupyter Notebook with the initial analysis.
