@@ -21,3 +21,8 @@ python -m app.main
 - `app/`: Contains the backend Flask app and frontend static assets.
 - `dataset.csv`: Dataset containing student information.
 - `Analisis_Performa_dan_Segmentasi_Siswa.ipynb`: Jupyter Notebook with the initial analysis.
+
+## Web Dashboard Features
+- **Model Evaluation**: Displays precision, recall, and F1-score of the classifier.
+- **Student Segmentation**: Interactive scatter plots showing clusters.
+- **Academic Metrics**: Charts showing student performance.
