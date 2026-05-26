@@ -26,3 +26,6 @@ python -m app.main
 - **Model Evaluation**: Displays precision, recall, and F1-score of the classifier.
 - **Student Segmentation**: Interactive scatter plots showing clusters.
 - **Academic Metrics**: Charts showing student performance.
+
+## Machine Learning Pipeline
+The application utilizes a machine learning classifier to predict student academic outcomes (Dropout, Enrolled, Graduate).
