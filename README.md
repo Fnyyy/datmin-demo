@@ -29,3 +29,5 @@ python -m app.main
 
 ## Machine Learning Pipeline
 The application utilizes a machine learning classifier to predict student academic outcomes (Dropout, Enrolled, Graduate).
+- **Model Type**: Random Forest Classifier
+- **Clustering**: K-Means clustering for student segmentation
