@@ -31,3 +31,6 @@ python -m app.main
 The application utilizes a machine learning classifier to predict student academic outcomes (Dropout, Enrolled, Graduate).
 - **Model Type**: Random Forest Classifier
 - **Clustering**: K-Means clustering for student segmentation
+
+## Dataset Details
+The dataset includes attributes such as demographics, curricular units (grades, credits), socio-economic indicators, and macro-economic metrics.
