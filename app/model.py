@@ -122,3 +122,5 @@ def load_models():
         "age_col": age_col,
         "grade_cols": grade_cols,
     }
+
+# model loading helper
