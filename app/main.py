@@ -206,3 +206,5 @@ def predict(req: PredictRequest):
             le.classes_[i]: round(float(p) * 100, 1) for i, p in enumerate(proba)
         },
     }
+
+# backend server routes
