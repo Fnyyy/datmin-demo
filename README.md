@@ -34,3 +34,6 @@ The application utilizes a machine learning classifier to predict student academ
 
 ## Dataset Details
 The dataset includes attributes such as demographics, curricular units (grades, credits), socio-economic indicators, and macro-economic metrics.
+
+## API Documentation
+The backend runs on FastAPI and automatically generates API documentation at `/docs`.
