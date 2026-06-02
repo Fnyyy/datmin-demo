@@ -773,3 +773,5 @@ tbody td {
   0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--accent-green); }
   50%       { opacity: 0.5; box-shadow: 0 0 16px var(--accent-green); }
 }
+
+/* Style updates and optimization */
