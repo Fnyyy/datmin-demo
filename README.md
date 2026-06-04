@@ -37,3 +37,8 @@ The dataset includes attributes such as demographics, curricular units (grades, 
 
 ## API Documentation
 The backend runs on FastAPI and automatically generates API documentation at `/docs`.
+
+## Technologies
+- **Frontend**: HTML5, Vanilla CSS (with Glassmorphism design), JavaScript (Chart.js via CDN)
+- **Backend**: FastAPI (Python)
+- **Libraries**: scikit-learn, pandas, numpy
