@@ -42,3 +42,7 @@ The backend runs on FastAPI and automatically generates API documentation at `/d
 - **Frontend**: HTML5, Vanilla CSS (with Glassmorphism design), JavaScript (Chart.js via CDN)
 - **Backend**: FastAPI (Python)
 - **Libraries**: scikit-learn, pandas, numpy
+
+## Future Scope
+- Integrate more advanced clustering algorithms.
+- Add real-time user authentication and data history logging.
