@@ -395,3 +395,5 @@ async function main() {
 }
 
 document.addEventListener('DOMContentLoaded', main);
+
+// JavaScript initialization and charts setup
