@@ -46,3 +46,5 @@ The backend runs on FastAPI and automatically generates API documentation at `/d
 ## Future Scope
 - Integrate more advanced clustering algorithms.
 - Add real-time user authentication and data history logging.
+- Implement automated model retraining pipelines.
+- Enhance dataset with more granular student activity logs.
