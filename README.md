@@ -48,3 +48,6 @@ The backend runs on FastAPI and automatically generates API documentation at `/d
 - Add real-time user authentication and data history logging.
 - Implement automated model retraining pipelines.
 - Enhance dataset with more granular student activity logs.
+
+## Contributors
+- **Adifu** (adifunny720@gmail.com)
